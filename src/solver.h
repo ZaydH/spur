@@ -303,6 +303,10 @@ class Solver: public Instance {
    */
   SamplesManager final_samples_;
   /**
+   * Used to extend the final samples if the CNF was simplified by Arjun.
+   */
+  SampleDefs sample_defs_;
+  /**
    * If preprocessing is enabled, this function:
    *   * Performs BCP
    *   * Hardwires and compacts components

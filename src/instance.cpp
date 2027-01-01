@@ -327,8 +327,8 @@ bool Instance::createfromFile(const std::string &file_name) {
   if (!((input_file >> idstring) && idstring == "cnf" && (input_file >> nVars)
       && (input_file >> nCls)))
     ExitWithError("Invalid CNF file", EX_PROTOCOL);
-  else if (nVars <= 0)
-    ExitWithError("Invalid variable count.  At least one variable is required.", EX_PROTOCOL);
+  else if (nVars < 0)
+    ExitWithError("Invalid variable count.  A negative variable count is invalid.", EX_PROTOCOL);
   else if (nCls < 0)
     ExitWithError("Invalid clause count.  A negative clause count is invalid.", EX_PROTOCOL);
 

@@ -139,6 +139,9 @@ void Solver::sample_models() {
     return;
   }
 
+  if (!sample_defs_.empty() && sample_defs_.num_simplified_vars() != statistics_.num_variables_)
+    ExitWithError("The definitions are not for this CNF", EX_DATAERR);
+
   SampleAssignment::set_num_var(statistics_.num_variables_);
 
   Solver temp_solver(config_, statistics_);
@@ -175,19 +178,20 @@ void Solver::PrintFinalSamplerResults() {
   if (!config_.quiet)
     std::cout << "\nTotal Sampler Execution Time: " << statistics_.sampler_time_elapsed_ << "s\n\n";
   // Print any helper messages
-  if (!config_.quiet && statistics_.final_solution_count_ < config_.num_samples_) {
+  mpz_class num_models = statistics_.final_solution_count_ << sample_defs_.num_free_vars();
+  if (!config_.quiet && num_models < config_.num_samples_) {
       std::stringstream ss;
-      ss << "Only " << statistics_.final_solution_count_ << " models exist but "
+      ss << "Only " << num_models << " models exist but "
          << config_.num_samples_ << " samples were requested." << std::endl;
       PrintWarning(ss.str());
   }
 
   // Export to a file and the console.
   if (!config_.quiet)
-    final_samples_.exportFinal(std::cout, statistics_, config_);
+    final_samples_.exportFinal(std::cout, statistics_, config_, sample_defs_);
   if (!config_.samples_output_file.empty()) {
     std::ofstream samples_file(config_.samples_output_file);
-    final_samples_.exportFinal(samples_file, statistics_, config_);
+    final_samples_.exportFinal(samples_file, statistics_, config_, sample_defs_);
     samples_file.close();
   }
 ////  assert(final_samples_.VerifySolutions(statistics_.input_file_,
@@ -1341,6 +1345,10 @@ Solver::Solver(int argc, char *argv[]) : final_samples_(0, config_) {
       if (argc <= i + 1)
         ExitInvalidParam("No CNF file specified");
       statistics_.input_file_ = argv[++i];
+    } else if (strcmp(argv[i], "-defs") == 0) {
+      if (argc <= i + 1)
+        ExitInvalidParam("No definitions file specified");
+      sample_defs_.Load(argv[++i]);
     } else if (strcmp(argv[i], "-no-partial-fill") == 0) {
       // This is a debug only feature. Functionality is not guaranteed.
       config_.skip_partial_assignment_fill = true;

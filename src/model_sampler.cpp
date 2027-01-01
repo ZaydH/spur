@@ -34,20 +34,23 @@ VariableIndex SampleAssignment::var_vec_len_ = 0;
 
 void SamplesManager::exportFinal(std::ostream &out,
                                  const DataAndStatistics& statistics,
-                                 const SolverConfiguration& config) {
+                                 const SolverConfiguration& config,
+                                 const SampleDefs& defs) {
   time_t ltime = time(&ltime);
   tm cur_time;
   localtime_r(&ltime, &cur_time);
+
+  mpz_class num_models = statistics.final_solution_count() << defs.num_free_vars();
 
   // Create the output file header
   char buf[50];
   out << "#START_HEADER" << "\n"
       << "start_time," << asctime_r(&cur_time, buf)  // Implicit new line.
       << "formula_file," << statistics.input_file_ << "\n"
-      << "num_vars," << statistics.num_variables_ << "\n"
+      << "num_vars," << (defs.empty() ? statistics.num_variables_ : defs.num_vars()) << "\n"
       << "independent_support_size," << statistics.num_indep_support_variables_ << "\n"
       << "num_clauses," << statistics.num_clauses() << "\n"
-      << "tot_num_models," << statistics.final_solution_count().get_str() << "\n"
+      << "tot_num_models," << num_models.get_str() << "\n"
       << "max_component_split_depth," << statistics.max_component_split_depth_ << "\n"
       << "max_branch_var_depth," << statistics.max_branch_var_depth_ << "\n"
       << "num_samples," << config.num_samples_ << "\n"
@@ -77,8 +80,15 @@ void SamplesManager::exportFinal(std::ostream &out,
   // Write the samples (if any
   out << "\n\n#START_SAMPLES\n";
   if (statistics.final_solution_count_ > 0) {
-    for (const auto &sample : samples_)
-      out << sample.sample_count() << "," << sample.ToString() << "\n";
+    for (const auto &sample : samples_) {
+      if (defs.empty()) {
+        out << sample.sample_count() << "," << sample.ToString() << "\n";
+        continue;
+      }
+      std::string values = sample.ToString();
+      for (SampleSize i = 0; i < sample.sample_count(); i++)
+        out << "1," << defs.Extend(values) << "\n";
+    }
   } else {
     out << "UNSAT\n";
   }

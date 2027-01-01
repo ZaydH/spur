@@ -14,6 +14,7 @@ SET(SOURCES
         instance.cpp
         model_sampler.cpp
         rand_distributions.cpp
+        sample_defs.cpp
         solver.cpp
         stack.cpp
         statistics.cpp
