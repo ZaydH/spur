@@ -54,6 +54,8 @@ int main(int argc, char *argv[]) {
 int printInputArgumentDescription() {
   std::cout << "Usage: spur [settings]\n"
             << "\t -cnf [cnf_file] Path to the CNF file\n"
+            << "\t -defs [defs_file] Definitions written by \"arjun --defs\" when it simplified the CNF.\n"
+            << "\t        \t Samples are extended to the variables of the original CNF.\n"
             << "\t -s [s] \t Number of models \"s\" to sample uniformly at random\n"
             << "\t -tp    \t Forces two-pass sampling. (Only applicable when s=1)\n"
             << "\t -seed  \t If set to -1 (default), random seed is current time.\n"

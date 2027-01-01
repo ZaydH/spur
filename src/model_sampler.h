@@ -34,6 +34,7 @@
 #include "solver_config.h"
 #include "cached_assignment.h"
 #include "rand_distributions.h"
+#include "sample_defs.h"
 
 /**
  * Defines the encoding for variable states in the assignment.
@@ -731,9 +732,10 @@ class SamplesManager {
    * @param output_file_path Path for export file
    * @param statistics CNF and runtime statistics structure.
    * @param config Solver configuration
+   * @param defs How to extend the samples to the original CNF.  If empty, they are not extended.
    */
   void exportFinal(std::ostream &out, const DataAndStatistics &statistics,
-                   const SolverConfiguration& config);
+                   const SolverConfiguration& config, const SampleDefs& defs);
   /**
    * Performs reservoir sampling
    *
