@@ -132,11 +132,9 @@ class Random{
                              bool resize = true) {
     assert(oversampled_vec.size() >= target_size);
 
-    CountType end_point = oversampled_vec.size() - 1;
-    while (end_point > target_size) {
-      auto id_loc = Random::uniform<CountType>(0, end_point);
-      oversampled_vec[id_loc] = oversampled_vec[end_point];  // Copy back & overwrite the used value
-      end_point--;
+    for (CountType remaining = oversampled_vec.size(); remaining > target_size; remaining--) {
+      auto id_loc = Random::uniform<CountType>(0, remaining - 1);
+      oversampled_vec[id_loc] = oversampled_vec[remaining - 1];  // Overwrite the removed value
     }
     if (resize)
       oversampled_vec.resize(target_size);

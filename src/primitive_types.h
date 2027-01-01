@@ -15,6 +15,7 @@
  * Original Author: Marc Thurley.
  */
 
+#include <cstdint>
 #include <vector>
 
 #ifndef PRIMITIVE_TYPES_H_
